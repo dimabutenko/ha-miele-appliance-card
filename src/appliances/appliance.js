@@ -9,6 +9,8 @@ const COMMON_ENTITIES = [
   { name: "running", domain: "binary_sensor", suffix: "running" },
   // The program is over but the appliance is not released yet (e.g. a dryer in its crease guard).
   { name: "finished", domain: "binary_sensor", suffix: "finished", aliases: ["program_finished"] },
+  // The crease guard after the program: the drum still turns now and then until it is confirmed.
+  { name: "anti_crease", domain: "binary_sensor", suffix: "anti_crease", aliases: ["crease_guard"] },
   { name: "failure", domain: "binary_sensor", suffix: "failure" },
   { name: "door", domain: "binary_sensor", suffix: "door" },
   { name: "notification", domain: "binary_sensor", suffix: "notification" },
@@ -27,6 +29,9 @@ const COMMON_ENTITIES = [
   { name: "target_temperature", domain: "sensor", suffix: "target_temperature" },
   { name: "standby", domain: "sensor", suffix: "standby_state", aliases: ["standby"] },
   { name: "wifi", domain: "sensor", suffix: "wifi_signal", aliases: ["wifi"] },
+  // Buttons behind the power button of the card (tap: turn the appliance on or off).
+  { name: "power_on", domain: "button", suffix: "power_on" },
+  { name: "power_off", domain: "button", suffix: "power_off" },
 ];
 
 export class Appliance {

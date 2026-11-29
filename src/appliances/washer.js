@@ -21,13 +21,15 @@ export class Washer extends Appliance {
 
   // The crosspiece turns slowly under the water while washing, then fast and
   // bare once spin kicks the water out.
-  drumView({ running, doorOpen, phase }) {
-    const turning = running && !doorOpen; // an open door means nothing turns
+  drumView({ running, doorOpen, phase, antiCrease }) {
+    const working = running && !doorOpen; // an open door means nothing turns
     const spinPhase = /spin|drain/.test((phase || "").toLowerCase());
+    // The crease guard turns the drum slowly, with no water.
+    const gentle = antiCrease && !running && !doorOpen;
     return {
-      water: turning && !spinPhase,
+      water: working && !spinPhase,
       steam: false,
-      crosspiece: { spin: turning, fast: turning && spinPhase },
+      crosspiece: { spin: working || gentle, fast: working && spinPhase },
     };
   }
 

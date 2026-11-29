@@ -12,12 +12,16 @@ export class Dryer extends Appliance {
 
   // The same crosspiece drum as the washer, but dry: no water, and steam rises
   // out of the load while it dries.
-  drumView({ running, doorOpen }) {
+  drumView({ running, doorOpen, phase, antiCrease }) {
     const turning = running && !doorOpen;
+    // Steam rises only while it dries: not in the cooling phase and not in the crease guard,
+    // which still turns the drum now and then.
+    const cooling = /cool/.test((phase || "").toLowerCase());
+    const gentle = antiCrease && !running && !doorOpen;
     return {
       water: false,
-      steam: turning,
-      crosspiece: { spin: turning, fast: false },
+      steam: turning && !cooling,
+      crosspiece: { spin: turning || gentle, fast: false },
     };
   }
 

@@ -20,6 +20,7 @@ export const STYLES = `
   .stage.open .open-only { opacity: 1; }
   .stage.open .closed-only { opacity: 0; }
   .hit { fill: transparent; cursor: help; }
+  .hit.clickable { cursor: pointer; }
   .screen-bezel { fill: url(#lcdGrad); stroke: #3a4350; stroke-width: 1; }
   .rim { fill: url(#doorGrad); stroke: #9aa0a6; stroke-width: 3; }
   .ring-track { fill: none; stroke-width: 6; stroke-linecap: round; opacity: 0.3; transition: stroke 0.4s ease; }

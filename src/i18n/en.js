@@ -4,6 +4,9 @@ export default {
   meta: { name: "English" },
   ui: {
     failure: "Error",
+    confirm_power_off: "Turn the appliance off?",
+    confirm_power_on: "Turn the appliance on?",
+    power_unavailable: "The appliance does not accept this command right now",
   },
   tooltips: {
     status: "Status",
@@ -25,6 +28,8 @@ export default {
     power_running: "Running",
     power_on: "On",
     power_off: "Off",
+    power_tap_off: "tap to turn off",
+    power_tap_on: "tap to turn on",
   },
   // Machine status (the `status` sensor) when no program phase applies.
   statuses: {
@@ -148,6 +153,9 @@ export default {
     language_auto: "Auto (Home Assistant language)",
     entities: "Entities, one by one (override or replace the device)",
     running: "Running (binary_sensor)",
+    anti_crease: "Crease guard (binary_sensor)",
+    power_on: "Power on (button)",
+    power_off: "Power off (button)",
     failure: "Failure (binary_sensor)",
     door: "Door (binary_sensor)",
     status: "Status (sensor)",
@@ -163,7 +171,7 @@ export default {
     flexload_active: "Load detection",
     perfectdry_active: "PerfectDry",
     comfort_cooling_finish: "Cooling",
-    finish_anti_crease: "Finish · anti-crease",
+    finish_anti_crease: "Anti-crease",
     pre_wash: "Prewash",
     soak: "Soak",
     main_wash: "Main wash",

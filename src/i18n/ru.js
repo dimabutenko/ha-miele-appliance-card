@@ -1,6 +1,9 @@
 export default {
   meta: { name: "Русский" },
   ui: {
+    confirm_power_off: "Выключить прибор?",
+    confirm_power_on: "Включить прибор?",
+    power_unavailable: "Сейчас прибор не принимает эту команду",
     failure: "Ошибка",
   },
   tooltips: {
@@ -23,6 +26,8 @@ export default {
     power_running: "Работает",
     power_on: "Включена",
     power_off: "Выключена",
+    power_tap_off: "нажмите, чтобы выключить",
+    power_tap_on: "нажмите, чтобы включить",
   },
   // Статус машины (сенсор `status`), когда фазы программы нет.
   statuses: {
@@ -152,6 +157,9 @@ export default {
     language_auto: "Авто (язык Home Assistant)",
     entities: "Сущности по одной (переопределить или заменить устройство)",
     running: "Работает (binary_sensor)",
+    anti_crease: "Защита от сминания (binary_sensor)",
+    power_on: "Включить (button)",
+    power_off: "Выключить (button)",
     failure: "Неисправность (binary_sensor)",
     door: "Дверца (binary_sensor)",
     status: "Статус (sensor)",
@@ -166,7 +174,7 @@ export default {
     flexload_active: "Определение загрузки",
     perfectdry_active: "PerfectDry",
     comfort_cooling_finish: "Охлаждение",
-    finish_anti_crease: "Конец · защита от сминания",
+    finish_anti_crease: "Защита от сминания",
     pre_wash: "Предварительная стирка",
     soak: "Замачивание",
     main_wash: "Основная стирка",

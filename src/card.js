@@ -115,6 +115,32 @@ export class ApplianceCard extends HTMLElement {
     this._lastPct = null;
     this._lang = null; // forces the display to be re-created and re-attached
     this._startClock();
+    const hit = root.getElementById("hit-power");
+    if (hit) hit.addEventListener("click", () => this._powerTap());
+  }
+
+  // Tap on the power button: turn the appliance off (or on, when it is off), after a question.
+  _powerTap() {
+    if (!this._hass) return;
+    const off = isPoweredOff(this._readState());
+    const role = off ? "power_on" : "power_off";
+    const entityId = this._id(role);
+    if (!entityId) return;
+    const t = this._t;
+    const state = this._hass.states[entityId];
+    if (!state || state.state === "unavailable") {
+      this.dispatchEvent(
+        new CustomEvent("hass-notification", {
+          detail: { message: t("ui.power_unavailable") },
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
+    if (window.confirm(t(off ? "ui.confirm_power_on" : "ui.confirm_power_off"))) {
+      this._hass.callService("button", "press", { entity_id: entityId });
+    }
   }
 
   // Entity helpers, addressed by role name (`running`, `door`, ...).
@@ -174,8 +200,14 @@ export class ApplianceCard extends HTMLElement {
     const startMs = this._ms("start_time");
     if (startIn === null && startMs !== null) startIn = Math.max(0, Math.ceil((startMs - Date.now()) / 60000));
 
+    // The crease guard: from a role, or else from the name of the phase.
+    const antiCrease = has("anti_crease")
+      ? this._str("anti_crease") === "on"
+      : /crease/.test(phase.key || "") && status !== "off";
+
     return {
       running,
+      antiCrease,
       failure: this._str("failure") === "on",
       doorOpen: this._str("door") === "on",
       status,
@@ -349,9 +381,14 @@ export class ApplianceCard extends HTMLElement {
     root.getElementById("ind-power").style.stroke = off
       ? "var(--error-color, #e05555)"
       : "var(--success-color, #4caf50)";
+    const tapRole = off ? "power_on" : "power_off";
+    const tappable = !!this._id(tapRole);
+    const hit = root.getElementById("hit-power");
+    if (hit) hit.classList.toggle("clickable", tappable);
     this._setTip(
       "power",
-      `${t("tooltips.power")}: ${off ? t("tooltips.power_off") : s.running ? t("tooltips.power_running") : t("tooltips.power_on")}`
+      `${t("tooltips.power")}: ${off ? t("tooltips.power_off") : s.running ? t("tooltips.power_running") : t("tooltips.power_on")}` +
+        (tappable ? ` (${t(off ? "tooltips.power_tap_on" : "tooltips.power_tap_off")})` : "")
     );
   }
 }

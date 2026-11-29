@@ -139,6 +139,7 @@ alternative names listed.
 |---|---|---|---|
 | `running` | `binary_sensor.<prefix>_running` | | drum animation, ring, power button |
 | `finished` | `binary_sensor.<prefix>_finished` | `program_finished` | the program is over though the appliance still says "in use" (a dryer's crease guard): shows "Finished" |
+| `anti_crease` | `binary_sensor.<prefix>_anti_crease` | `crease_guard` | the crease guard after the program: the drum turns slowly (no steam), the LCD shows the guard; without this role the phase name is used |
 | `failure` | `binary_sensor.<prefix>_failure` | | error on the LCD |
 | `door` | `binary_sensor.<prefix>_door` | | opens the door |
 | `status` | `sensor.<prefix>_status` | | status tile and line (paused, finished, start in ...), screen off when the machine is off |
@@ -161,6 +162,7 @@ alternative names listed.
 | `twindos_1_dosage`, `twindos_2_dosage` | `sensor.<prefix>_twindos_N_dosage` | | millilitres this wash takes from a bottle (**washer only**) |
 | `twindos_1_empty`, `twindos_2_empty` | `binary_sensor.<prefix>_twindos_N_empty` | | a bottle is empty (**washer only**) |
 | `drying_step` | `sensor.<prefix>_drying_step` | `drying_level` | drying step (**dryer only**) |
+| `power_on`, `power_off` | `button.<prefix>_power_on` / `_power_off` | | the power button of the card: **tap** it to turn the appliance off (or on when it is off), after a confirmation |
 
 ### What the sensors may contain
 
@@ -197,7 +199,7 @@ Spin speed and temperature are coloured by their value (cold blue to hot red, sl
 The LCD is dark while the machine is switched off or in deep standby. The power button on the left is green while the
 machine is on (idle, running, paused, finished ...) and red while it is off.
 
-The card only reads the appliance; it has no buttons.
+The card shows the appliance; the one thing you can do on it is the power button on the left (tap, confirm), when the `power_on` / `power_off` buttons exist. During the crease guard the drum turns slowly and the LCD says so; steam rises only while it dries (not while it cools).
 
 ### Translations
 

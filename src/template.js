@@ -19,7 +19,7 @@ function indicator(id, cx, { ring = false } = {}) {
   return `
     <g class="indicator">
       ${shape}
-      <circle class="hit" cx="${cx}" cy="${INDICATOR_Y}" r="5"><title id="tip-${id}"></title></circle>
+      <circle class="hit" id="hit-${id}" cx="${cx}" cy="${INDICATOR_Y}" r="5"><title id="tip-${id}"></title></circle>
     </g>`;
 }
 

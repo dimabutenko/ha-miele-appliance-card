@@ -76,7 +76,7 @@ export class Display {
       lines(statusText);
       Object.assign(d, { color: LCD.amber, timeColor: LCD.amber, time: s.startIn != null ? { min: s.startIn } : null });
     } else if (s.status === "program_ended") {
-      lines(statusText);
+      lines(s.antiCrease && phase ? phase : statusText);
       Object.assign(d, { color: LCD.green, timeColor: LCD.green, time: { min: 0 } });
     } else if (s.status === "pause") {
       lines(statusText);
