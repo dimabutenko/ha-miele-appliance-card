@@ -163,6 +163,10 @@ export default {
   },
   phases: {
     not_running: "Простой",
+    flexload_active: "Определение загрузки",
+    perfectdry_active: "PerfectDry",
+    comfort_cooling_finish: "Охлаждение",
+    finish_anti_crease: "Конец · защита от сминания",
     pre_wash: "Предварительная стирка",
     soak: "Замачивание",
     main_wash: "Основная стирка",

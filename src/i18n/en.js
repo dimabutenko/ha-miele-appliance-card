@@ -160,6 +160,10 @@ export default {
   // Keys come straight from the integration's phase enums.
   phases: {
     not_running: "Idle",
+    flexload_active: "Load detection",
+    perfectdry_active: "PerfectDry",
+    comfort_cooling_finish: "Cooling",
+    finish_anti_crease: "Finish · anti-crease",
     pre_wash: "Prewash",
     soak: "Soak",
     main_wash: "Main wash",
