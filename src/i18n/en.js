@@ -172,6 +172,7 @@ export default {
     perfectdry_active: "PerfectDry",
     comfort_cooling_finish: "Cooling",
     finish_anti_crease: "Anti-crease",
+    finish: "Finish",
     pre_wash: "Prewash",
     soak: "Soak",
     main_wash: "Main wash",

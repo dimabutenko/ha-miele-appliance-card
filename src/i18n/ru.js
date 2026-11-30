@@ -175,6 +175,7 @@ export default {
     perfectdry_active: "PerfectDry",
     comfort_cooling_finish: "Охлаждение",
     finish_anti_crease: "Защита от сминания",
+    finish: "Завершение",
     pre_wash: "Предварительная стирка",
     soak: "Замачивание",
     main_wash: "Основная стирка",
