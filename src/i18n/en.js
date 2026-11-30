@@ -40,7 +40,7 @@ export default {
     pause: "Paused",
     program_ended: "Finished",
     program_interrupted: "Interrupted",
-    programmed: "Programmed",
+    programmed: "Program selected",
     reserved: "Reserved",
     locked: "Locked",
     rinse_hold: "Rinse hold",

@@ -38,7 +38,7 @@ export default {
     pause: "Пауза",
     program_ended: "Готово",
     program_interrupted: "Прервано",
-    programmed: "Запрограммировано",
+    programmed: "Программа выбрана",
     reserved: "Зарезервировано",
     locked: "Заблокировано",
     rinse_hold: "Полоскание (пауза)",
