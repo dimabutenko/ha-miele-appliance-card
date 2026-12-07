@@ -1,5 +1,5 @@
-// Normalisation of what different integrations report into the one vocabulary the card
-// (and its translations) speak: snake_case keys.
+// Normalisation of what the integration reports into the keys the card uses (status words,
+// program thumbnails, phase colours).
 
 export function snake(v) {
   return String(v ?? "")
@@ -21,7 +21,7 @@ export function normStatus(v) {
   return STATUS_ALIASES[k] || k;
 }
 
-// Program names some integrations report differently from the keys in the translations.
+// Program keys that differ from the ones of the thumbnails.
 const PROGRAM_ALIASES = {
   bed_linens: "bed_linen",
   darks_denim: "dark_jeans",
@@ -51,5 +51,6 @@ export function keyAndText(stateObj, keyAttr, normalise) {
   if (s === undefined || s === "unknown" || s === "unavailable" || s === "") return { key: null, text: null };
   const attrKey = stateObj.attributes && stateObj.attributes[keyAttr];
   if (attrKey) return { key: normalise(attrKey), text: s };
-  return { key: normalise(s), text: null };
+  // Anything that is not already a key is shown as it came.
+  return { key: normalise(s), text: snake(s) === s ? null : s };
 }

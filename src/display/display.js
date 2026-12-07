@@ -3,7 +3,7 @@ import { lcdPhaseColor } from "../phase.js";
 import { programThumb } from "./program-icons.js";
 import {
   LCD, text, clockText, numWidth, timeMarkup, formatMinutes, withTip, scaled,
-  wifi, bell, smartGrid, phone, warn, statusTile, dropTile, dropIcon, divider,
+  bell, phone, warn, statusTile, dropTile, divider,
   spinIcon, thermometer, stopwatch, flag, valueColor,
 } from "./lcd.js";
 
@@ -31,10 +31,9 @@ const STATUS_ICON = {
   program_ended: "done",
 };
 
-// True when the machine is switched off or in deep standby. The LCD is dark
-// then, and the power button is red.
+// True when the machine is switched off. The LCD is dark then, and the power button is red.
 export function isPoweredOff(s) {
-  return OFF_STATUSES.has(s.status) || s.standbyState === "deep_standby";
+  return OFF_STATUSES.has(s.status);
 }
 
 // Abstract LCD. It owns everything the washer and the dryer screens share and
@@ -61,7 +60,7 @@ export class Display {
     if (isPoweredOff(s)) return { standby: true };
 
     const program = this._programName(s.programId, s.programText);
-    const phase = phaseLabel(t, s.phase, s.phaseText);
+    const phase = phaseLabel(s.phase, s.phaseText);
     const statusText = this._statusLabel(s.status);
     const d = { title: "", phase: "", color: LCD.white, time: null, timeColor: LCD.white, error: false, showRow: true, icon: STATUS_ICON[s.status] || null, blink: false };
     // Line 1 is the program when it is known, otherwise the state itself; line 2 is the state.
@@ -104,8 +103,7 @@ export class Display {
     return v === key ? "" : v;
   }
 
-  // "cottons" -> "Cottons". Translated names come from the locale files; a program the
-  // locale does not know is shown as the text the integration gave, or else prettified.
+  // The card's `program_names` override, else the integration's text, else the key made readable.
   _programName(key, text) {
     if (!key || key === "no_program" || key === "unknown") return "";
     const k = `programs.${key}`;
@@ -114,13 +112,6 @@ export class Display {
     if (text) return text;
     const w = String(key).replace(/_/g, " ");
     return w.charAt(0).toUpperCase() + w.slice(1);
-  }
-
-  // 3 = strong ... 1 = weak, 0 = no data. Handles both % and dBm readings.
-  _wifiBars(v) {
-    if (v == null) return 0;
-    if (v < 0) return v > -60 ? 3 : v > -75 ? 2 : 1;
-    return v > 55 ? 3 : v > 25 ? 2 : 1;
   }
 
   // Minutes to display for the time block right now.
@@ -146,17 +137,16 @@ export class Display {
     const out = [];
     if (d.icon) out.push((cx, cy) => statusTile(d.icon, cx, cy, d.color, this._statusLabel(s.status) || tip("status")));
     (s.twindos || []).forEach((c, i) => {
-      const empty = c.empty, low = !empty && c.level != null && c.level <= LOW_LEVEL;
+      const empty = c.level === 0, low = !empty && c.level != null && c.level <= LOW_LEVEL;
       if (!empty && !low) return;
       const what = empty ? tip("twindos_empty") : `${tip("twindos_low")} (${c.level} %)`;
       out.push((cx, cy) => dropTile(i + 1, cx, cy, empty ? LCD.red : LCD.amber, `${tip("twindos")} ${i + 1}: ${what}`));
     });
-    if (s.hasWifi) {
-      const wifiTip = s.wifi == null ? tip("wifi_unknown") : `${tip("wifi")}: ${s.wifi}${s.wifiUnit ? ` ${s.wifiUnit}` : ""}`;
-      out.push((cx, cy) => wifi(cx, cy, this._wifiBars(s.wifi), wifiTip));
+    const messages = s.messages || [];
+    if (s.notification || messages.length) {
+      const text = messages.length ? messages.join("; ") : tip("notification");
+      out.push((cx, cy) => bell(cx, cy, true, text));
     }
-    if (s.notification) out.push((cx, cy) => bell(cx, cy, true, tip("notification")));
-    if (s.smartGrid) out.push((cx, cy) => smartGrid(cx, cy, true, tip("smart_grid")));
     if (s.mobileStart) out.push((cx, cy) => phone(cx, cy, true, tip("mobile_start")));
     return out;
   }
@@ -235,23 +225,6 @@ export class Display {
     };
   }
 
-  // One TwinDos bottle: a drop and how many ml this wash takes from it.
-  _twindosChip(i, c, size) {
-    const t = this.t, y = L.row.y, k = size / L.row.size;
-    const color = i === 0 ? LCD.cyan : LCD.lilac;
-    const val = String(Math.round(c.dosage));
-    const vw = numWidth(val, size), off = 5.5 * k, uw = 2 * 3.0 * k * 0.62 + 0.7;
-    const w = off + vw + uw;
-    const tip = `${t("tooltips.twindos")} ${i + 1}: ${val} ml${c.level != null ? ` (${c.level} %)` : ""}`;
-    return {
-      w,
-      draw: (x) => withTip(
-        scaled(dropIcon(x, y - 5.5 * k, color, i + 1), x, y - 5.5 * k, k) + text(x + off, y, val, size, color, { kind: "num", weight: 600 }) + text((x + off + vw + 0.7).toFixed(2), y, "ml", 3.0 * k, LCD.grey, { weight: 600 }),
-        tip, [x - 1, y - 7, w + 2, 9.5]
-      ),
-    };
-  }
-
   _timeChip(kind, str, size) {
     const t = this.t, y = L.row.y, k = size / L.row.size;
     const off = (kind === "elapsed" ? 6.6 : 6.4) * k, vw = numWidth(str, size), w = off + vw;
@@ -268,12 +241,10 @@ export class Display {
     const { gap, minSize } = L.row;
     const finishStr = s.finishMs != null && s.status !== "program_ended" && !s.failure
       ? new Date(s.finishMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : null;
-    const dosing = (s.twindos || []).map((c, i) => [i, c]).filter(([, c]) => c.dosage != null && c.dosage > 0);
 
     // One sequence of groups, packed from the left edge.
     const build = (size) => [
       ...params.map((p) => this._chip(p, size)),
-      ...dosing.map(([i, c]) => this._twindosChip(i, c, size)),
       ...(s.elapsed != null ? [this._timeChip("elapsed", formatMinutes(s.elapsed), size)] : []),
       ...(finishStr ? [this._timeChip("finish", finishStr, size)] : []),
     ];

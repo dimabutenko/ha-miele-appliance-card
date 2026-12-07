@@ -13,11 +13,9 @@
   <img src="https://raw.githubusercontent.com/dimabutenko/ha-miele-appliance-card/master/images/hero.png" alt="Washer running, washer finished with the door open, dryer drying">
 </p>
 
-The card is not tied to a brand or an integration: pick a **device** and it finds the entities by role, or set
-each entity yourself. It was built for Miele appliances through
-[ha-miele-cloud](https://github.com/dimabutenko/ha-miele-cloud) and also works with the older
-[`miele_lan`](https://github.com/tiehfood/ha-miele-at-lan). There is no title and no visible container: the appliance
-itself is the card. No brand marks, shapes only.
+The card works with the [ha-miele-cloud](https://github.com/dimabutenko/ha-miele-cloud) integration (0.7 or newer):
+pick a **device** and it finds the entities by role, or set each entity yourself. There is no title and no visible
+container: the appliance itself is the card. No brand marks, shapes only.
 
 ## Features
 
@@ -25,20 +23,20 @@ itself is the card. No brand marks, shapes only.
 - **Animated drum.** The same three-armed crosspiece in both appliances. The washer turns it slowly under a
   settling, splashing water pool, then fast and bare during spin. The dryer turns it dry, with steam rising
   from the load. There is no vent grille: the front is cut short, the drum sits high.
-- **Any integration.** A device picker (or a prefix, or entity by entity) wires the roles; statuses, programs and
-  phases are normalised.
+- **One device is enough.** A device picker (or a prefix, or entity by entity) wires the roles.
 - **Real program flow.** Water, steam, rotation speed, the colour of the progress arc and the LCD all follow the
   appliance's phase, and everything stops as soon as the door opens.
 - **A door that really opens.** When the door sensor reports open, the door swings out (hinge left or right) with
   its deep glass bowl, and you look into the drum. Nothing turns while it is open.
 - **Progress arc** around the door, coloured per program phase, keeping a coloured history of each phase.
 - **Colour LCD** with the program (with a thumbnail) and its current phase, a big time, elapsed and finish time, spin
-  speed, temperature, TwinDos doses and a row of status tiles that only shows what is lit. Hover any icon for a tooltip.
+  speed, temperature and a row of status tiles that only shows what is lit. Hover any icon for a tooltip.
 - **Program thumbnails.** About 70 programs of the washer and the dryer, drawn as small vector tiles
   (cottons, delicates, woollens, quick, eco, sportswear, duvets, ...).
-- **TwinDos** (washers that have it): how much each bottle takes in this wash, and a tile that lights up when a bottle
-  is low or empty.
-- **Translations** (English by default, Russian included) in plain files that are easy to extend.
+- **TwinDos** (washers that have it): a tile that lights up when a bottle is low or empty.
+- **Control window.** Tap the screen to choose the program and its options and to change the appliance's settings.
+- **Translations** of the card's own texts (English by default, Russian included); program, phase and setting names
+  come from the integration.
 
 ## Animations
 
@@ -128,6 +126,7 @@ entities:
 | `door_hinge` | `left` | Which side the door is hinged on, when it is shown open |
 | `language` | auto | `en` or `ru` |
 | `debug` | `false` | Line 2 of the LCD shows the raw program value |
+| `controls` | `true` | `false` turns the control window off (e.g. for a wall tablet) |
 | `program_names` | – | Override program texts, e.g. `gentle_smoothing: Bed linen` |
 
 ### Roles
@@ -148,30 +147,28 @@ alternative names listed.
 | `progress` | `sensor.<prefix>_progress` | | progress ring |
 | `remaining` | `sensor.<prefix>_remaining` | `remaining_time` | big time |
 | `elapsed` | `sensor.<prefix>_elapsed` | `elapsed_time` | elapsed time |
-| `start_in` | `sensor.<prefix>_start_in` | | big time while waiting for a delayed start (minutes) |
 | `start_time` | `sensor.<prefix>_start_time` | `delayed_start` | the same as a timestamp |
 | `finish_time` | `sensor.<prefix>_finish_time` | `end_time` | finish time, live countdown |
 | `target_temperature` | `sensor.<prefix>_target_temperature` | | temperature |
-| `standby` | `sensor.<prefix>_standby_state` | `standby` | screen off in deep standby |
-| `wifi` | `sensor.<prefix>_wifi_signal` | `wifi` | Wi-Fi tile (percent or dBm); not drawn without this role |
 | `notification` | `binary_sensor.<prefix>_notification` | | bell tile |
-| `smart_grid` | `binary_sensor.<prefix>_smart_grid` | | lightning tile |
+| `messages` | `sensor.<prefix>_appliance_messages` | `app_notifications` | texts in the attribute `messages`: bell tile and the control window |
+| `start`, `pause`, `stop` | `button.<prefix>_start` / `_pause` / `_stop` | | buttons of the control window |
 | `mobile_start` | `binary_sensor.<prefix>_mobile_start` | | phone tile |
 | `spin_speed` | `sensor.<prefix>_spin_speed` | | spin speed (**washer only**) |
-| `twindos_1_level`, `twindos_2_level` | `sensor.<prefix>_twindos_N_level` | | fill level of a TwinDos bottle (**washer only**) |
-| `twindos_1_dosage`, `twindos_2_dosage` | `sensor.<prefix>_twindos_N_dosage` | | millilitres this wash takes from a bottle (**washer only**) |
-| `twindos_1_empty`, `twindos_2_empty` | `binary_sensor.<prefix>_twindos_N_empty` | | a bottle is empty (**washer only**) |
+| `twindos_1_level`, `twindos_2_level` | `sensor.<prefix>_twindos_N_level` | `number` with translation key `app_set_480` / `_481` | fill level of a TwinDos bottle (**washer only**) |
 | `drying_step` | `sensor.<prefix>_drying_step` | `drying_level` | drying step (**dryer only**) |
 | `power_on`, `power_off` | `button.<prefix>_power_on` / `_power_off` | | the power button of the card: **tap** it to turn the appliance off (or on when it is off), after a confirmation |
 
 ### What the sensors may contain
 
-The card understands the statuses, programs and phases of different integrations:
+What the card reads from the status, program and phase sensors:
 
 - **status**: `in_use`, `pause`, `waiting_to_start`, `program_ended` (also `end_of_cycle`), `off`, ...
 - **program** and **phase**: either a snake_case key (`cottons`, `main_wash`) or human text. With text, an attribute
-  `program_key` / `phase_key` on the entity carries the key (the card uses it for the thumbnail, the colour and its own
-  translations, and shows the integration's text when it has no translation of its own).
+  `program_key` / `phase_key` on the entity carries the key (the card uses it for the thumbnail and the colour).
+
+Names of programs and phases are **not translated by the card**: it shows the integration's text, or the key made
+readable (`main_wash` → "Main wash").
 
 ## Reading the LCD
 
@@ -180,7 +177,7 @@ The card understands the statuses, programs and phases of different integrations
 | Top left | The program: a thumbnail, its name and, under it, the current phase (the phase pulses while the program runs) |
 | Row of tiles, top right | Only what is lit, packed to the right. See below |
 | Right, big | Time left, or the time until a delayed start |
-| Bottom row | Groups separated by thin bars: spin speed, temperature, TwinDos doses (a drop with the bottle number and the ml this wash takes), elapsed time (stopwatch), expected finish (flag) |
+| Bottom row | Groups separated by thin bars: spin speed, temperature, elapsed time (stopwatch), expected finish (flag) |
 | Red `Error` | The appliance reports a failure |
 
 Tiles, left to right (a tile appears only when it has something to say):
@@ -189,21 +186,37 @@ Tiles, left to right (a tile appears only when it has something to say):
 |---|---|
 | ▶ ⏸ clock ✓ | Status: running, paused, waiting for a delayed start, finished |
 | Drop with 1 or 2 | TwinDos bottle 1 / 2 is low (20 % or less, amber) or empty (red) |
-| Wi-Fi | Signal strength: three arcs strong, one weak, crossed out when unknown |
-| Bell | A notification is pending on the appliance |
-| Lightning | Smart Grid mode is on: the appliance may start when the energy supplier signals a good time |
+| Bell | A notification or an appliance message is pending (hover to read the messages) |
 | Phone | Mobile start is enabled: the appliance can be started from the Miele app |
 
 Spin speed and temperature are coloured by their value (cold blue to hot red, slow blue to fast pink).
 
-The LCD is dark while the machine is switched off or in deep standby. The power button on the left is green while the
+The LCD is dark while the machine is switched off. The power button on the left is green while the
 machine is on (idle, running, paused, finished ...) and red while it is off.
 
-The card shows the appliance; the one thing you can do on it is the power button on the left (tap, confirm), when the `power_on` / `power_off` buttons exist. During the crease guard the drum turns slowly and the LCD says so; steam rises only while it dries (not while it cools).
+On the card itself there is the power button on the left (tap, confirm), when the `power_on` / `power_off` buttons exist. During the crease guard the drum turns slowly and the LCD says so; steam rises only while it dries (not while it cools).
+
+## Control window
+
+**Tap the screen** of the appliance to open it. It appears when the device has something to change, and shows only
+what that appliance has. Controls are found on the device by translation key (as registered by
+[ha-miele-cloud](https://github.com/dimabutenko/ha-miele-cloud) 0.7), so entity ids and languages do not matter.
+
+- **Program**: appliance messages, program, its options, TwinDos (including white / coloured), delayed start, and
+  Start / Pause / Stop. Start and Stop ask for confirmation.
+- **Settings**: collapsed groups (laundry care, TwinDos, sounds, display, other). Changing the heater rating shows a
+  warning first: it must match the electrical wiring.
+
+A program can be chosen only while remote start (MobileStart) is enabled on the appliance; the window says so
+otherwise. Whatever is unavailable is hidden. The `ⓘ` next to a name explains it.
+
+Names of the controls follow the language of the Home Assistant interface; values in the lists are shown as the
+integration gives them, so their language is the integration's setting.
 
 ### Translations
 
-All text lives in `src/i18n/` (`en.js` is the default, `ru.js` is Russian). To add a language, copy `en.js` to e.g.
+The card's own texts (status words, tooltips, the control window, the editor) live in `src/i18n/` (`en.js` is the
+default, `ru.js` is Russian). To add a language, copy `en.js` to e.g.
 `de.js`, translate the values and register it in `src/i18n/index.js`.
 
 ## Development

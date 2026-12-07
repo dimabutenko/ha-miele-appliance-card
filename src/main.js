@@ -1,5 +1,5 @@
 // Appliance card: a washer / dryer drawn like a real front panel (animated drum, an opening
-// door, a colour LCD). It is not tied to a brand or an integration. Entry point of the sources
+// door, a colour LCD) for the miele_cloud integration. Entry point of the sources
 // in src/; `npm run build` bundles it into the single miele-appliance-card.js (the file name is
 // kept so existing dashboard resources keep working), which CI attaches to each GitHub release
 // (what HACS installs). Modules:

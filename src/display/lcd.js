@@ -60,7 +60,6 @@ export function withTip(inner, tip, box) {
 
 
 const TILE = 7.2, INNER = 4.0, SW = 0.5;
-const wifiColor = (bars) => ({ 3: LCD.green, 2: LCD.amber, 1: LCD.red }[bars] || LCD.dim);
 function iconTile(w, h, draw, color, on, tip, cx, cy) {
   const s = Math.min(INNER / w, INNER / h);
   const frame = `<rect x="${cx - TILE / 2}" y="${cy - TILE / 2}" width="${TILE}" height="${TILE}" rx="1.9" fill="${on ? color : "none"}" fill-opacity="${on ? 0.14 : 0}" stroke="${on ? color : LCD.dim}" stroke-opacity="${on ? 0.85 : 1}" stroke-width="${SW}"/>`;
@@ -68,37 +67,10 @@ function iconTile(w, h, draw, color, on, tip, cx, cy) {
 }
 const f2 = (n) => n.toFixed(2);
 
-// Wi-Fi: a dot and three arcs with the SAME clear gap between neighbours (dot to arc 1, arc 1 to arc 2, ...)
-export function wifi(cx, cy, bars, tip) {
-  const col = wifiColor(bars), A = (50 * Math.PI) / 180, GAP = 1.5, RD = 1.1;
-  const geo = (sw) => {
-    const r1 = RD + GAP + sw / 2, r2 = r1 + GAP + sw, r3 = r2 + GAP + sw;
-    const W = 2 * r3 * Math.sin(A) + sw, H = r3 + sw / 2 + RD;
-    return { R: [r1, r2, r3], W, H, cyDot: r3 + sw / 2 - H / 2 };
-  };
-  let g = geo(0.96);
-  for (let i = 0; i < 3; i++) g = geo(SW / Math.min(INNER / g.W, INNER / g.H)); // line width depends on the fit, which depends on the line width
-  return iconTile(g.W, g.H, (sw) => {
-    let o = "";
-    g.R.forEach((r, i) => {
-      const dx = r * Math.sin(A), dy = r * Math.cos(A);
-      o += `<path d="M ${f2(-dx)} ${f2(g.cyDot - dy)} A ${f2(r)} ${f2(r)} 0 0 1 ${f2(dx)} ${f2(g.cyDot - dy)}" fill="none" stroke="${i < bars ? col : LCD.dim}" stroke-width="${f2(sw)}" stroke-linecap="round"/>`;
-    });
-    o += `<circle cx="0" cy="${f2(g.cyDot)}" r="${RD}" fill="${bars ? col : LCD.dim}"/>`;
-    if (!bars) o += `<line x1="${f2(-g.W / 2)}" y1="${f2(g.H / 2)}" x2="${f2(g.W / 2)}" y2="${f2(-g.H / 2)}" stroke="${LCD.red}" stroke-width="${f2(sw)}" stroke-linecap="round"/>`;
-    return o;
-  }, col, bars > 0, tip, cx, cy);
-}
-
 export function bell(cx, cy, on, tip) {
   const c = on ? LCD.amber : LCD.dim, y = -0.65;
   const body = `M -3 ${y + 1.9} H 3 M -2.3 ${y + 1.9} C -2.3 ${y + 0.6} -2.1 ${y - 0.4} -1.7 ${y - 1.1} C -1.2 ${y - 2.1} -0.6 ${y - 2.6} 0 ${y - 2.6} C 0.6 ${y - 2.6} 1.2 ${y - 2.1} 1.7 ${y - 1.1} C 2.1 ${y - 0.4} 2.3 ${y + 0.6} 2.3 ${y + 1.9} M -0.9 ${y + 3.1} Q 0 ${y + 3.9} 0.9 ${y + 3.1}`;
   return iconTile(6, 6.5, (sw) => `<path d="${body}" fill="none" stroke="${c}" stroke-width="${f2(sw)}" stroke-linecap="round" stroke-linejoin="round"/>`, LCD.amber, on, tip, cx, cy);
-}
-
-export function smartGrid(cx, cy, on, tip) {
-  const c = on ? LCD.green : LCD.dim;
-  return iconTile(5, 7.6, (sw) => `<path d="M 1 -3.8 L -2.5 0.5 L -0.2 0.5 L -1 3.8 L 2.5 -0.6 L 0.2 -0.6 Z" fill="none" stroke="${c}" stroke-width="${f2(sw)}" stroke-linejoin="round"/>`, LCD.green, on, tip, cx, cy);
 }
 
 export function phone(cx, cy, on, tip) {
@@ -120,12 +92,6 @@ export function statusTile(kind, cx, cy, color, tip) {
 // A TwinDos bottle as a tile: a drop with the bottle number inside (shown when the bottle is low or empty).
 export function dropTile(n, cx, cy, color, tip) {
   return iconTile(5.6, 7.6, (sw) => `<path d="M 0 -3.8 C 0.7 -2.3 2.8 -0.7 2.8 0.8 A 2.8 2.8 0 1 1 -2.8 0.8 C -2.8 -0.7 -0.7 -2.3 0 -3.8 Z" fill="none" stroke="${color}" stroke-width="${f2(sw)}" stroke-linejoin="round"/><text x="0" y="2.4" font-family="Consolas,monospace" font-size="5.4" font-weight="700" fill="${color}" text-anchor="middle">${n}</text>`, color, true, tip, cx, cy);
-}
-
-// The drop used in the bottom row: 4.4 wide, 5.9 tall (like the other icons of the row), top-left at (x, y), the bottle number inside.
-export function dropIcon(x, y, color, n) {
-  const cx = x + 2.2;
-  return `<path d="M ${cx} ${y} C ${cx + 0.6} ${y + 1.2} ${cx + 2.2} ${y + 2.5} ${cx + 2.2} ${y + 3.7} A 2.2 2.2 0 1 1 ${cx - 2.2} ${y + 3.7} C ${cx - 2.2} ${y + 2.5} ${cx - 0.6} ${y + 1.2} ${cx} ${y} Z" fill="${color}" fill-opacity=".18" stroke="${color}" stroke-width=".5" stroke-linejoin="round"/><text x="${cx}" y="${y + 4.85}" font-family="Consolas,monospace" font-size="3.3" font-weight="700" fill="${color}" text-anchor="middle">${n}</text>`;
 }
 
 // A thin vertical bar between two groups of the bottom row.

@@ -35,7 +35,7 @@ const states = (ids) => Object.fromEntries(ids.map((i) => [i, { state: "x", attr
   assert.equal(r.door, "binary_sensor.laundry_washer_door");
   assert.equal(r.running, "binary_sensor.laundry_washer_running");
   assert.equal(r.finished, "binary_sensor.laundry_washer_finished");
-  assert.equal(r.wifi, undefined); // roles without an entity stay unset
+  assert.equal(r.spin_speed, undefined); // roles without an entity stay unset
   console.log("ok device by translation key");
 }
 
@@ -45,13 +45,13 @@ const states = (ids) => Object.fromEntries(ids.map((i) => [i, { state: "x", attr
     ["sensor.cellar_dryer_status", null],
     ["sensor.cellar_dryer_push_status", null],
     ["sensor.cellar_dryer_remaining", null],
-    ["sensor.cellar_dryer_wifi_signal", null],
+    ["sensor.cellar_dryer_drying_step", null],
     ["binary_sensor.cellar_dryer_door", null],
   ]);
   const r = resolveEntities({ entities, states: {} }, { device: "d2" }, createAppliance("dryer").entityFields);
   assert.equal(r.status, "sensor.cellar_dryer_status");
   assert.equal(r.remaining, "sensor.cellar_dryer_remaining");
-  assert.equal(r.wifi, "sensor.cellar_dryer_wifi_signal");
+  assert.equal(r.drying_step, "sensor.cellar_dryer_drying_step");
   console.log("ok device by entity id tail");
 }
 
@@ -81,5 +81,6 @@ assert.deepEqual(
   { key: "drying", text: "Suszenie" }
 );
 assert.deepEqual(keyAndText({ state: "main_wash", attributes: {} }, "phase_key", snake), { key: "main_wash", text: null });
+assert.deepEqual(keyAndText({ state: "Main wash", attributes: {} }, "phase_key", snake), { key: "main_wash", text: "Main wash" });
 assert.deepEqual(keyAndText({ state: "unknown", attributes: {} }, "phase_key", snake), { key: null, text: null });
 console.log("ok vocabulary");

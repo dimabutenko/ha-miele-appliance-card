@@ -6,9 +6,10 @@ import { createAppliance } from "./appliances/index.js";
 import { resolveLanguage, makeTranslator } from "./i18n/index.js";
 import { resolveEntities } from "./entities.js";
 import { keyAndText, normStatus, normProgram, snake } from "./vocabulary.js";
+import { deviceControls, hasControls, messagesOf } from "./controls/model.js";
+import { ControlDialog } from "./controls/dialog.js";
 
-// A card for a household appliance (washer, dryer, ...). It is not tied to a brand or an
-// integration: it asks for a `device` (all its entities are picked up by role), or for a
+// A card for a washer or a tumble dryer of the miele_cloud integration. It asks for a `device` (all its entities are picked up by role), or for a
 // `prefix`, or for each entity separately (see entities.js).
 export class ApplianceCard extends HTMLElement {
   setConfig(config) {
@@ -27,6 +28,7 @@ export class ApplianceCard extends HTMLElement {
       language: config.language || null,
       hinge: config.door_hinge === "right" ? "right" : "left",
       debug: config.debug === true,
+      controls: config.controls !== false,
       // Per-card program name overrides: { program_key: "Shown text" }.
       programNames: config.program_names && typeof config.program_names === "object" ? config.program_names : {},
     };
@@ -55,6 +57,7 @@ export class ApplianceCard extends HTMLElement {
   _resolve(hass) {
     if (this._entities && this._entitiesRef === hass.entities) return;
     this._entitiesRef = hass.entities;
+    this._controls = null;
     this._entities = resolveEntities(
       hass,
       { device: this._config.device, prefix: this._config.prefix, entities: this._config.userEntities },
@@ -72,14 +75,7 @@ export class ApplianceCard extends HTMLElement {
       const base = makeTranslator(lang);
       const names = this._config.programNames;
       this._t = (key, ...rest) => {
-        if (key.startsWith("programs.")) {
-          const o = names[key.slice(9)];
-          if (o) return String(o);
-          if (this._config.type === "washer") {
-            const w = base(`programsWasher.${key.slice(9)}`);
-            if (!w.startsWith("programsWasher.")) return w;
-          }
-        }
+        if (key.startsWith("programs.") && names[key.slice(9)]) return String(names[key.slice(9)]);
         return base(key, ...rest);
       };
       this._display = this._appliance.createDisplay(this._t);
@@ -117,6 +113,40 @@ export class ApplianceCard extends HTMLElement {
     this._startClock();
     const hit = root.getElementById("hit-power");
     if (hit) hit.addEventListener("click", () => this._powerTap());
+    this._dialog = new ControlDialog(root);
+    this._screen = [root.querySelector(".screen-bezel"), root.getElementById("lcd")];
+    this._screen.forEach((el) => el.addEventListener("click", () => this._screenTap()));
+  }
+
+  // What can be changed: the controls of the configured device, or of the device the entities belong to.
+  _controlMap() {
+    if (!this._controls) {
+      const registry = this._hass.entities || {};
+      const device =
+        this._config.device || Object.values(this._entities).map((id) => registry[id]?.device_id).find(Boolean);
+      this._controls = device ? deviceControls(this._hass, device) : {};
+    }
+    return this._controls;
+  }
+
+  _hasControls() {
+    const actions = ["start", "pause", "stop"].filter((role) => this._hass.states[this._id(role)]);
+    return this._config.controls && hasControls(this._controlMap(), actions);
+  }
+
+  _dialogContext() {
+    return {
+      hass: this._hass,
+      map: this._controlMap(),
+      roles: this._entities,
+      t: this._t,
+      title: this._t(`controls.title_${this._config.type}`),
+    };
+  }
+
+  // Tap on the screen of the appliance: the control window.
+  _screenTap() {
+    if (this._hass && this._hasControls()) this._dialog.show(this._dialogContext());
   }
 
   // Tap on the power button: turn the appliance off (or on, when it is off), after a question.
@@ -195,10 +225,9 @@ export class ApplianceCard extends HTMLElement {
     // Without a `running` entity, "in use and not finished" is the best reading.
     const running = has("running") ? this._str("running") === "on" : status === "in_use" && !finished;
 
-    // A delayed start may come as minutes or as the time it will start.
-    let startIn = num("start_in");
+    // Minutes until a delayed start.
     const startMs = this._ms("start_time");
-    if (startIn === null && startMs !== null) startIn = Math.max(0, Math.ceil((startMs - Date.now()) / 60000));
+    const startIn = startMs === null ? null : Math.max(0, Math.ceil((startMs - Date.now()) / 60000));
 
     // The crease guard: from a role, or else from the name of the phase.
     const antiCrease = has("anti_crease")
@@ -218,9 +247,6 @@ export class ApplianceCard extends HTMLElement {
       elapsed: num("elapsed"),
       startIn,
       finishMs: this._ms("finish_time"),
-      wifi: num("wifi"),
-      hasWifi: has("wifi"),
-      wifiUnit: this._unit("wifi"),
       targetTemp: num("target_temperature"),
       tempUnit: this._unit("target_temperature"),
       programId: program.key,
@@ -228,9 +254,8 @@ export class ApplianceCard extends HTMLElement {
       debug: this._config.debug,
       programRaw: this._str("program_id"),
       notification: this._str("notification") === "on",
-      smartGrid: this._str("smart_grid") === "on",
+      messages: messagesOf(this._hass.states[this._id("messages")]),
       mobileStart: this._str("mobile_start") === "on",
-      standbyState: str("standby"),
       spinUnit: this._unit("spin_speed"),
       ...this._appliance.readState(num, str),
     };
@@ -377,6 +402,9 @@ export class ApplianceCard extends HTMLElement {
 
     // The LCD, and the power button: green while the machine is on, red while it is off.
     this._display.update(s);
+    const controllable = this._hasControls();
+    this._screen.forEach((el) => el.classList.toggle("clickable", controllable));
+    if (this._dialog.open) this._dialog.update(this._dialogContext());
     const off = isPoweredOff(s);
     root.getElementById("ind-power").style.stroke = off
       ? "var(--error-color, #e05555)"

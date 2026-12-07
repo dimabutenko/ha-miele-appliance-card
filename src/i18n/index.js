@@ -27,11 +27,11 @@ export function makeTranslator(lang) {
   return (path) => lookup(dict, path) ?? lookup(fallback, path) ?? path;
 }
 
-// Phase label from a snake_case key. A key the locale does not know is shown as the text the
-// integration gave (if any), or else as readable text, rather than dropped.
-export function phaseLabel(t, key, text) {
-  if (!key || key === "unknown" || key === "off" || key === "on") return null;
-  const label = t(`phases.${key}`);
-  if (label !== `phases.${key}`) return label;
-  return text || key.replace(/_/g, " ");
+// Program and phase names come from the integration. A bare snake_case key is made readable.
+export function phaseLabel(key, text) {
+  if (key === "unknown" || key === "off" || key === "on") return null;
+  if (text) return text;
+  if (!key) return null;
+  const words = key.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

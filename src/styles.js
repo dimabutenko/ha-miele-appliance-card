@@ -1,8 +1,9 @@
 import { BODY_W, BODY_H, DOOR_CX, DOOR_CY } from "./geometry.js";
+import { CONTROL_STYLES } from "./controls/styles.js";
 
 // The appliance itself is the card: no title, and ha-card is stripped of its
 // background, border, shadow and padding so no container is visible.
-export const STYLES = `
+export const STYLES = `${CONTROL_STYLES}
   :host { display: block; }
   ha-card {
     background: none; border: none; box-shadow: none; border-radius: 0;

@@ -60,13 +60,14 @@ export class ApplianceCardEditor extends HTMLElement {
           },
         },
       },
+      { name: "controls", selector: { boolean: {} } },
       {
         name: "entities",
         type: "expandable",
         title: t("editor.entities"),
-        schema: createAppliance(this._config.appliance).entityFields.map(({ name, domain }) => ({
+        schema: createAppliance(this._config.appliance).entityFields.map(({ name, domain, also }) => ({
           name,
-          selector: { entity: { domain } },
+          selector: { entity: { domain: also ? [domain, ...also.map((a) => a.domain)] : domain } },
         })),
       },
     ];
@@ -82,6 +83,7 @@ export class ApplianceCardEditor extends HTMLElement {
         if (!value.language) delete value.language; // "auto" = no key
         if (!value.device) delete value.device;
         if (!value.prefix) delete value.prefix;
+        if (value.controls !== false) delete value.controls; // on by default
         this._config = value;
         this.dispatchEvent(
           new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true })
@@ -91,7 +93,7 @@ export class ApplianceCardEditor extends HTMLElement {
     }
     const t = makeTranslator(resolveLanguage(this._config.language, this._hass));
     this._form.hass = this._hass;
-    this._form.data = { language: "", door_hinge: "left", ...this._config };
+    this._form.data = { language: "", door_hinge: "left", controls: true, ...this._config };
     this._form.schema = this._schema(t);
     this._form.computeLabel = (s) => t(`editor.${s.name}`);
   }

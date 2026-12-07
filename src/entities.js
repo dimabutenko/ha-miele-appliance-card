@@ -6,8 +6,7 @@
 //      by its translation key or by the tail of its entity id (see `aliases` of each role);
 //   3. `prefix:` in the config: `<domain>.<prefix>_<alias>` by convention.
 //
-// Nothing here knows about a brand or an integration: a role only lists the names other
-// integrations commonly give that kind of entity.
+// The names are those of the miele_cloud integration.
 
 // The part of an entity id after the device's shared stem: the longest run of leading
 // `_`-separated words that every entity of the device has in common.
@@ -47,6 +46,14 @@ export function resolveEntities(hass, config, fields) {
           id = hit.entity_id;
           break;
         }
+      }
+      // The same value under another kind of entity, e.g. a level that can also be corrected.
+      for (const other of f.also || []) {
+        if (id) break;
+        const hit = cands.find(
+          (c) => c.entity_id.startsWith(`${other.domain}.`) && c.translation_key === other.translationKey
+        );
+        if (hit) id = hit.entity_id;
       }
     } else if (config.prefix) {
       id =

@@ -1,9 +1,9 @@
 // Abstract appliance model. A concrete appliance (washer, dryer, ...) says which
 // roles it has, how its drum behaves and which LCD it carries; the card itself only
-// wires Home Assistant state to those pieces. Nothing here is tied to a brand.
+// wires Home Assistant state to those pieces.
 
 // The roles every appliance has. `suffix` is the conventional entity-id tail used with a
-// `prefix`; `aliases` are other names integrations give the same kind of entity (matched
+// `prefix`; `aliases` are other names of the same entity (matched
 // against translation keys and entity-id tails when a `device` is configured).
 const COMMON_ENTITIES = [
   { name: "running", domain: "binary_sensor", suffix: "running" },
@@ -14,24 +14,26 @@ const COMMON_ENTITIES = [
   { name: "failure", domain: "binary_sensor", suffix: "failure" },
   { name: "door", domain: "binary_sensor", suffix: "door" },
   { name: "notification", domain: "binary_sensor", suffix: "notification" },
-  { name: "smart_grid", domain: "binary_sensor", suffix: "smart_grid" },
   { name: "mobile_start", domain: "binary_sensor", suffix: "mobile_start" },
+  // What the appliance asks for, as texts in the `messages` attribute.
+  { name: "messages", domain: "sensor", suffix: "appliance_messages", aliases: ["app_notifications"] },
   { name: "status", domain: "sensor", suffix: "status" },
   { name: "phase", domain: "sensor", suffix: "program_phase", aliases: ["phase"] },
   { name: "program_id", domain: "sensor", suffix: "program_id", aliases: ["program"] },
   { name: "progress", domain: "sensor", suffix: "progress" },
   { name: "remaining", domain: "sensor", suffix: "remaining", aliases: ["remaining_time"] },
   { name: "elapsed", domain: "sensor", suffix: "elapsed", aliases: ["elapsed_time"] },
-  { name: "start_in", domain: "sensor", suffix: "start_in" },
-  // The same as `start_in`, as a timestamp instead of minutes.
+  // When a delayed start begins.
   { name: "start_time", domain: "sensor", suffix: "start_time", aliases: ["delayed_start"] },
   { name: "finish_time", domain: "sensor", suffix: "finish_time", aliases: ["end_time"] },
   { name: "target_temperature", domain: "sensor", suffix: "target_temperature" },
-  { name: "standby", domain: "sensor", suffix: "standby_state", aliases: ["standby"] },
-  { name: "wifi", domain: "sensor", suffix: "wifi_signal", aliases: ["wifi"] },
   // Buttons behind the power button of the card (tap: turn the appliance on or off).
   { name: "power_on", domain: "button", suffix: "power_on" },
   { name: "power_off", domain: "button", suffix: "power_off" },
+  // Program control, shown in the control window.
+  { name: "start", domain: "button", suffix: "start" },
+  { name: "pause", domain: "button", suffix: "pause" },
+  { name: "stop", domain: "button", suffix: "stop" },
 ];
 
 export class Appliance {

@@ -6,7 +6,7 @@ import { phaseLabel } from "../i18n/index.js";
 export class DryerDisplay extends Display {
   params(s) {
     const t = this.t, out = [];
-    const step = s.dryingStep && s.dryingStep !== "unknown" ? phaseLabel(t, s.dryingStep) : null;
+    const step = s.dryingStep && s.dryingStep !== "unknown" ? phaseLabel(s.dryingStep) : null;
     if (step) out.push({ kind: "tag", value: step, tip: t("tooltips.drying_step") });
     if (s.targetTemp != null) out.push({ kind: "temp", value: String(Math.round(s.targetTemp)), unit: s.tempUnit || "°C", tip: t("tooltips.temperature") });
     return out;
