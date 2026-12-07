@@ -3,7 +3,11 @@ import { DryerDisplay } from "../display/dryer-display.js";
 
 export class Dryer extends Appliance {
   get extraEntities() {
-    return [{ name: "drying_step", domain: "sensor", suffix: "drying_step", aliases: ["drying_level"] }];
+    return [
+      { name: "drying_step", domain: "sensor", suffix: "drying_step", aliases: ["drying_level"] },
+      // The level the laundry has reached so far
+      { name: "dryness", domain: "sensor", suffix: "dryness_reached", aliases: ["app_dryness_reached"] },
+    ];
   }
 
   createDisplay(t) {

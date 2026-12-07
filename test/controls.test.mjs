@@ -12,6 +12,7 @@ const rows = [
   ["time.w_start_at", "app_start_at", "07:30:00"],
   ["time.w_finish_at", "app_finish_at", "09:00:00"],
   ["number.w_level", "app_set_480", "90"],
+  ["sensor.w_used", "app_twindos_1_used_last", "18"],
   ["switch.w_new", "app_set_9999", "on"],
   ["button.w_start", "start", "unknown"],
   ["button.w_stop", "stop", "unavailable"],
@@ -25,6 +26,7 @@ const hass = {
 const roles = resolveEntities(hass, { device: "d" }, createAppliance("washer").entityFields);
 assert.equal(roles.twindos_1_level, "number.w_level");
 assert.equal(roles.messages, "sensor.w_messages");
+assert.equal(roles.twindos_1_used, "sensor.w_used");
 
 const map = deviceControls(hass, "d");
 assert.ok(hasControls(map, []));

@@ -33,7 +33,7 @@ container: the appliance itself is the card. No brand marks, shapes only.
   speed, temperature and a row of status tiles that only shows what is lit. Hover any icon for a tooltip.
 - **Program thumbnails.** About 70 programs of the washer and the dryer, drawn as small vector tiles
   (cottons, delicates, woollens, quick, eco, sportswear, duvets, ...).
-- **TwinDos** (washers that have it): a tile that lights up when a bottle is low or empty.
+- **TwinDos** (washers that have it): how much the wash that just ended took from each bottle, and a tile that lights up when a bottle is low or empty.
 - **Control window.** Tap the screen to choose the program and its options and to change the appliance's settings.
 - **Translations** of the card's own texts (English by default, Russian included); program, phase and setting names
   come from the integration.
@@ -156,6 +156,10 @@ alternative names listed.
 | `mobile_start` | `binary_sensor.<prefix>_mobile_start` | | phone tile |
 | `spin_speed` | `sensor.<prefix>_spin_speed` | | spin speed (**washer only**) |
 | `twindos_1_level`, `twindos_2_level` | `sensor.<prefix>_twindos_N_level` | `number` with translation key `app_set_480` / `_481` | fill level of a TwinDos bottle (**washer only**) |
+| `twindos_1_used`, `twindos_2_used` | `sensor.<prefix>_twindos_N_used_by_last_wash` | `app_twindos_N_used_last` | millilitres the wash took from a bottle, shown once it ended (**washer only**) |
+| `cycle` | `event.<prefix>_cycle` | | `cycle_data_ready` says that the figures of the ended cycle have arrived (**washer only**) |
+| `load`, `load_max` | `sensor.<prefix>_detected_load` / `_maximum_load` | `app_load_detected`, `app_load_max` | weighed load on the LCD (**washer only**; the dryer reports none) |
+| `dryness` | `sensor.<prefix>_dryness_reached` | `app_dryness_reached` | dryness reached so far, next to the phase (**dryer only**) |
 | `drying_step` | `sensor.<prefix>_drying_step` | `drying_level` | drying step (**dryer only**) |
 | `power_on`, `power_off` | `button.<prefix>_power_on` / `_power_off` | | the power button of the card: **tap** it to turn the appliance off (or on when it is off), after a confirmation |
 
@@ -177,7 +181,7 @@ readable (`main_wash` → "Main wash").
 | Top left | The program: a thumbnail, its name and, under it, the current phase (the phase pulses while the program runs) |
 | Row of tiles, top right | Only what is lit, packed to the right. See below |
 | Right, big | Time left, or the time until a delayed start |
-| Bottom row | Groups separated by thin bars: spin speed, temperature, elapsed time (stopwatch), expected finish (flag) |
+| Bottom row | Groups separated by thin bars: spin speed, temperature, weighed load, TwinDos use of the ended wash (a drop with the bottle number), elapsed time (stopwatch), expected finish (flag) |
 | Red `Error` | The appliance reports a failure |
 
 Tiles, left to right (a tile appears only when it has something to say):
@@ -185,7 +189,7 @@ Tiles, left to right (a tile appears only when it has something to say):
 | Tile | Meaning |
 |---|---|
 | ▶ ⏸ clock ✓ | Status: running, paused, waiting for a delayed start, finished |
-| Drop with 1 or 2 | TwinDos bottle 1 / 2 is low (20 % or less, amber) or empty (red) |
+| Drop with 1 or 2 | TwinDos bottle 1 / 2: empty (red), or possibly empty or at 20 % or less (amber), from the appliance's messages and the fill level |
 | Bell | A notification or an appliance message is pending (hover to read the messages) |
 | Phone | Mobile start is enabled: the appliance can be started from the Miele app |
 

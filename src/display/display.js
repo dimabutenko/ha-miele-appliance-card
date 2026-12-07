@@ -3,7 +3,7 @@ import { lcdPhaseColor } from "../phase.js";
 import { programThumb } from "./program-icons.js";
 import {
   LCD, text, clockText, numWidth, timeMarkup, formatMinutes, withTip, scaled,
-  bell, phone, warn, statusTile, dropTile, divider,
+  bell, phone, warn, statusTile, dropTile, dropIcon, divider,
   spinIcon, thermometer, stopwatch, flag, valueColor,
 } from "./lcd.js";
 
@@ -18,6 +18,9 @@ const L = {
   tiles: { y: 11.6, right: 187.6, pitch: 8.8 }, // status tiles above the time, right-aligned
 };
 const LOW_LEVEL = 20; // a TwinDos bottle at or below this fill level (%) counts as low
+// Ids of the appliance messages about TwinDos; bottle 2 follows bottle 1.
+const TWINDOS_EMPTY = 11507, TWINDOS_BOTH_EMPTY = 11524;
+const TWINDOS_CHECK = 11532, TWINDOS_BOTH_CHECK = 11531;
 
 // Statuses where the machine is effectively switched off: the screen goes dark.
 const OFF_STATUSES = new Set(["off", "not_connected"]);
@@ -136,10 +139,14 @@ export class Display {
     const t = this.t, tip = (k) => t(`tooltips.${k}`);
     const out = [];
     if (d.icon) out.push((cx, cy) => statusTile(d.icon, cx, cy, d.color, this._statusLabel(s.status) || tip("status")));
+    const told = (...ids) => ids.some((id) => (s.notificationIds || []).includes(id));
     (s.twindos || []).forEach((c, i) => {
-      const empty = c.level === 0, low = !empty && c.level != null && c.level <= LOW_LEVEL;
-      if (!empty && !low) return;
-      const what = empty ? tip("twindos_empty") : `${tip("twindos_low")} (${c.level} %)`;
+      // The appliance's own messages first, then the fill level.
+      const empty = c.level === 0 || told(TWINDOS_EMPTY + i, TWINDOS_BOTH_EMPTY);
+      const check = !empty && told(TWINDOS_CHECK + i, TWINDOS_BOTH_CHECK);
+      const low = !empty && !check && c.level != null && c.level <= LOW_LEVEL;
+      if (!empty && !check && !low) return;
+      const what = empty ? tip("twindos_empty") : check ? tip("twindos_check") : `${tip("twindos_low")} (${c.level} %)`;
       out.push((cx, cy) => dropTile(i + 1, cx, cy, empty ? LCD.red : LCD.amber, `${tip("twindos")} ${i + 1}: ${what}`));
     });
     const messages = s.messages || [];
@@ -225,6 +232,23 @@ export class Display {
     };
   }
 
+  // One TwinDos bottle: a drop and how many ml the wash that just ended took from it.
+  _twindosChip(i, c, size) {
+    const t = this.t, y = L.row.y, k = size / L.row.size;
+    const color = i === 0 ? LCD.cyan : LCD.lilac;
+    const val = String(Math.round(c.used));
+    const vw = numWidth(val, size), off = 5.5 * k, uw = 2 * 3.0 * k * 0.62 + 0.7;
+    const w = off + vw + uw;
+    const tip = `${t("tooltips.twindos")} ${i + 1}, ${t("tooltips.twindos_used")}: ${val} ml${c.level != null ? ` (${c.level} %)` : ""}`;
+    return {
+      w,
+      draw: (x) => withTip(
+        scaled(dropIcon(x, y - 5.5 * k, color, i + 1), x, y - 5.5 * k, k) + text(x + off, y, val, size, color, { kind: "num", weight: 600 }) + text((x + off + vw + 0.7).toFixed(2), y, "ml", 3.0 * k, LCD.grey, { weight: 600 }),
+        tip, [x - 1, y - 7, w + 2, 9.5]
+      ),
+    };
+  }
+
   _timeChip(kind, str, size) {
     const t = this.t, y = L.row.y, k = size / L.row.size;
     const off = (kind === "elapsed" ? 6.6 : 6.4) * k, vw = numWidth(str, size), w = off + vw;
@@ -241,10 +265,14 @@ export class Display {
     const { gap, minSize } = L.row;
     const finishStr = s.finishMs != null && s.status !== "program_ended" && !s.failure
       ? new Date(s.finishMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : null;
+    // Only for the cycle that just ended: until its figures arrive the sensors still hold the previous ones.
+    const fresh = s.status === "program_ended" && s.cycleDataReady;
+    const dosing = fresh ? (s.twindos || []).map((c, i) => [i, c]).filter(([, c]) => c.used > 0) : [];
 
     // One sequence of groups, packed from the left edge.
     const build = (size) => [
       ...params.map((p) => this._chip(p, size)),
+      ...dosing.map(([i, c]) => this._twindosChip(i, c, size)),
       ...(s.elapsed != null ? [this._timeChip("elapsed", formatMinutes(s.elapsed), size)] : []),
       ...(finishStr ? [this._timeChip("finish", finishStr, size)] : []),
     ];

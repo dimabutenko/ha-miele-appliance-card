@@ -189,6 +189,13 @@ export class ApplianceCard extends HTMLElement {
     return Number.isFinite(n) ? n : null;
   }
 
+  // A value as Home Assistant words it (the integration translates its enum values).
+  _formatted(name) {
+    if (this._known(name) === null) return null;
+    const state = this._hass.states[this._id(name)];
+    return this._hass.formatEntityState?.(state) || state.state;
+  }
+
   _unit(name) {
     return this._hass.states[this._id(name)]?.attributes?.unit_of_measurement || "";
   }
@@ -255,6 +262,10 @@ export class ApplianceCard extends HTMLElement {
       programRaw: this._str("program_id"),
       notification: this._str("notification") === "on",
       messages: messagesOf(this._hass.states[this._id("messages")]),
+      notificationIds: (this._hass.states[this._id("messages")]?.attributes?.notifications || []).map((n) => n.id),
+      // The figures of the cycle that just ended, not of the one before it, are in.
+      cycleDataReady: this._hass.states[this._id("cycle")]?.attributes?.event_type === "cycle_data_ready",
+      dryness: this._formatted("dryness"),
       mobileStart: this._str("mobile_start") === "on",
       spinUnit: this._unit("spin_speed"),
       ...this._appliance.readState(num, str),

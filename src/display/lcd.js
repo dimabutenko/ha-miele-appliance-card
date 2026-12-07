@@ -94,6 +94,12 @@ export function dropTile(n, cx, cy, color, tip) {
   return iconTile(5.6, 7.6, (sw) => `<path d="M 0 -3.8 C 0.7 -2.3 2.8 -0.7 2.8 0.8 A 2.8 2.8 0 1 1 -2.8 0.8 C -2.8 -0.7 -0.7 -2.3 0 -3.8 Z" fill="none" stroke="${color}" stroke-width="${f2(sw)}" stroke-linejoin="round"/><text x="0" y="2.4" font-family="Consolas,monospace" font-size="5.4" font-weight="700" fill="${color}" text-anchor="middle">${n}</text>`, color, true, tip, cx, cy);
 }
 
+// The drop used in the bottom row: 4.4 wide, 5.9 tall (like the other icons of the row), top-left at (x, y), the bottle number inside.
+export function dropIcon(x, y, color, n) {
+  const cx = x + 2.2;
+  return `<path d="M ${cx} ${y} C ${cx + 0.6} ${y + 1.2} ${cx + 2.2} ${y + 2.5} ${cx + 2.2} ${y + 3.7} A 2.2 2.2 0 1 1 ${cx - 2.2} ${y + 3.7} C ${cx - 2.2} ${y + 2.5} ${cx - 0.6} ${y + 1.2} ${cx} ${y} Z" fill="${color}" fill-opacity=".18" stroke="${color}" stroke-width=".5" stroke-linejoin="round"/><text x="${cx}" y="${y + 4.85}" font-family="Consolas,monospace" font-size="3.3" font-weight="700" fill="${color}" text-anchor="middle">${n}</text>`;
+}
+
 // A thin vertical bar between two groups of the bottom row.
 export function divider(x, y) {
   return `<line x1="${x}" y1="${y - 6.8}" x2="${x}" y2="${y + 0.8}" stroke="#2b3a52" stroke-width=".5"/>`;
